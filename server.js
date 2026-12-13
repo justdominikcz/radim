@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==="GET"&&u.pathname==="/api/me")return json(res,auth(req)?200:401,{authenticated:auth(req)});
  if(req.method==="GET"&&u.pathname.startsWith("/api/ares/")){
   if(!auth(req))return json(res,401,{error:"Nejsi přihlášen."});
-  const ico=u.pathname.split("/").pop();if(!/^\\d{8}$/.test(ico))return json(res,400,{error:"Zadej osmimístné IČO."});
+  const ico=u.pathname.split("/").pop();if(!/^\d{8}$/.test(ico))return json(res,400,{error:"Zadej osmimístné IČO."});
   try{const r=await fetch("https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/"+ico,{headers:{Accept:"application/json","User-Agent":"RADIM-Portal/1.0"},signal:AbortSignal.timeout(10000)});
    if(r.status===404)return json(res,404,{error:"Subjekt nebyl v ARES nalezen."});
    if(!r.ok)return json(res,502,{error:"ARES vrátil chybu HTTP "+r.status+"."});
