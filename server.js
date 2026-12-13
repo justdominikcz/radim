@@ -28,15 +28,15 @@ const personRecord=u.pathname.match(/^\/api\/person-checks\/(\d+)$/);if(req.meth
 if(req.method==="GET"&&u.pathname==="/api/police-search"){
 if(!session)return json(res,401,{error:"Nejsi přihlášen."});
 const first=String(u.searchParams.get("firstName")||"").trim(),last=String(u.searchParams.get("lastName")||"").trim(),dob=String(u.searchParams.get("dateOfBirth")||"").trim();
-if(first.length<2||last.length<2||first.length>80||last.length>100||(dob&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(dob)))return json(res,400,{error:"Vyplň alespoň dvě písmena jména a příjmení; datum narození je nepovinné."});
+if(first.length<2||last.length<2||first.length>80||last.length>100||(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob)))return json(res,400,{error:"Vyplň alespoň dvě písmena jména a příjmení; datum narození je nepovinné."});
 const now=Date.now(),key="police:"+session.username,prev=attempts.get(key)||0;if(now-prev<15000)return json(res,429,{error:"Další dotaz můžeš provést za 15 sekund."});attempts.set(key,now);
 await audit(session.username,"PUBLIC_POLICE_SEARCH","veřejná databáze Policie ČR");
 try{
 const upstream=await fetch("https://policie.gov.cz/patrani-osoby",{headers:{Accept:"text/html,application/xhtml+xml","User-Agent":"RADIM-Portal/1.0"},signal:AbortSignal.timeout(12000)});
 if(!upstream.ok)return json(res,502,{error:"Veřejná stránka Policie ČR nyní neodpovídá (HTTP "+upstream.status+")."});
 const html=await upstream.text();if(html.length<1000||!/pátrání po osobách|pátrání osoby|aktivní pátrací evidence/i.test(html))return json(res,502,{error:"Struktura stránky Policie ČR se změnila nebo nebyla načtena. Výsledek nelze ověřit."});
-const decoded=html.replace(/<script[\\s\\S]*?<\\/script>|<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\\s+/g," ").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs");
-const f=first.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs"),l=last.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("cs");
+const decoded=html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\s+/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs");
+const f=first.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs"),l=last.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("cs");
 const matches=[];let pos=0;while((pos=decoded.indexOf(f,pos))!==-1&&matches.length<10){const start=Math.max(0,pos-100),end=Math.min(decoded.length,pos+f.length+180),chunk=decoded.slice(start,end);if(chunk.includes(l)){matches.push({excerpt:chunk.trim()})}pos+=f.length}
 return json(res,200,{source:"Veřejná stránka Policie ČR",retrievedAt:new Date().toISOString(),status:matches.length?"POSSIBLE_MATCH":"NO_MATCH_IN_LOADED_PAGE",matches,limitations:"Automatická orientační kontrola pouze textu načteného z veřejné stránky. Stránka může zobrazovat jen část databáze nebo používat dynamické vyhledávání. Výsledek není policejní lustrace; shodu musí ověřit Policie ČR."});
 }catch(e){console.error("Police public search failed:",e.message);return json(res,502,{error:"Veřejnou databázi Policie ČR se nepodařilo načíst. Kontrolu nelze provést."})}
