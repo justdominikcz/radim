@@ -1,20 +1,20 @@
 # RADIM – Právní aplikace pro Android
 
-Nativní Android projekt (Java + SQLite) pro offline evidenci případů a incidentů.
+Nativní Android aplikace (Java + SQLite), která funguje offline.
 
-## Obsah
-- Dashboard Brown & Associates
-- Evidence incidentů: datum/čas, místo, oznamovatel, podezřelý, svědci, zasahující osoba, kategorie, popis, úkony, důkazy a stav
-- Detail incidentu a export záznamu do PDF
-- Evidence případů a klientů
+## Funkce
+- Dashboard právní agendy
+- Evidence incidentů: datum/čas, místo, oznamovatel, podezřelá osoba, svědci, zasahující osoba, kategorie, popis, provedené úkony, důkazy a stav
+- Detail incidentu a export záznamu do PDF přes systémový dialog Androidu
+- Evidence klientských případů
 - Lokální SQLite databáze
 
-## Zdrojový projekt
-Archiv projektu je uložen v souboru `PravniAplikace-Android-Projekt.zip.base64` ve stejné složce. Po stažení jej převeď z Base64 na ZIP (např. PowerShell: `[IO.File]::WriteAllBytes('PravniAplikace-Android-Projekt.zip',[Convert]::FromBase64String((Get-Content .\PravniAplikace-Android-Projekt.zip.base64 -Raw)))`) a rozbal.
-
 ## Sestavení APK
-Požadavky: JDK 17, Android Studio / Android SDK Platform 35 a Gradle 8.9+.
-V Android Studiu otevři rozbalený projekt a spusť **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-Výstup: `app/build/outputs/apk/debug/app-debug.apk`.
+Požadavky: JDK 17, Android Studio, Android SDK Platform 35.
+1. Otevři složku `android-app` v Android Studiu.
+2. Počkej na Gradle Sync.
+3. Zvol **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+4. Výstup najdeš v `app/build/outputs/apk/debug/app-debug.apk`.
 
-Poznámka: toto je vývojová verze. Před reálným použitím doplnit autentizaci, šifrování databáze a bezpečné zálohování.
+## Poznámky
+Toto je první vývojová verze. Data se ukládají lokálně v telefonu. Před reálným použitím doplnit PIN/biometrické přihlášení, šifrování databáze a bezpečné zálohování.
